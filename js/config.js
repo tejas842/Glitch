@@ -1,0 +1,95 @@
+export const CONFIG = {
+  COLORS: {
+    bg: '#050505',
+    pureBlack: '#000000',
+    fg: '#FFFFFF',
+    muted: '#8C8C94',
+    grid: '#151518',
+    accent: '#B6FF00',
+    danger: '#FF3B3B',
+  },
+
+  PHYSICS: {
+    gravity: 2700,
+    jumpVelocity: -860,
+    jumpCutMultiplier: 0.48,
+    maxFallSpeed: 1250,
+    coyoteTime: 0.1,
+    jumpBufferTime: 0.12,
+    baseSpeed: 390,
+    maxSpeed: 780,
+    speedRampPerSecond: 6.2,
+    pixelsPerMeter: 28,
+  },
+
+  PLAYER: {
+    width: 34,
+    height: 46,
+    hitboxInsetX: 5,
+    hitboxInsetY: 4,
+    xRatioDesktop: 0.2,
+    xRatioMobile: 0.18,
+  },
+
+  GLITCH: {
+    maxEnergy: 100,
+    initialEnergy: 50,
+    minActivationEnergy: 35,
+    drainPerSecond: 38,
+    passiveRechargePerSecond: 5.5,
+    fragmentEnergy: 20,
+    cooldownDuration: 1.4,
+    timeScale: 0.68,
+    phaseBonusScore: 50,
+  },
+
+  SCORING: {
+    pointsPerMeter: 10,
+    fragmentPoints: 35,
+  },
+
+  ENVIRONMENTS: [
+    {
+      id: 'VOID',
+      name: 'VOID',
+      bg: '#050505',
+      gridAlpha: 0.22,
+      glitchIntensity: 0.04,
+      monolithAlpha: 0.08,
+      accentPulse: 0.0,
+      durationMeters: 260,
+    },
+    {
+      id: 'CORRUPTION',
+      name: 'CORRUPTION',
+      bg: '#060706',
+      gridAlpha: 0.3,
+      glitchIntensity: 0.32,
+      monolithAlpha: 0.13,
+      accentPulse: 0.25,
+      durationMeters: 300,
+    },
+    {
+      id: 'OVERLOAD',
+      name: 'OVERLOAD',
+      bg: '#080506',
+      gridAlpha: 0.38,
+      glitchIntensity: 0.62,
+      monolithAlpha: 0.18,
+      accentPulse: 0.5,
+      durationMeters: 280,
+    },
+    {
+      id: 'SILENCE',
+      name: 'SILENCE',
+      bg: '#000000',
+      gridAlpha: 0.08,
+      glitchIntensity: 0.0,
+      monolithAlpha: 0.03,
+      accentPulse: 0.0,
+      durationMeters: 220,
+    },
+  ],
+
+  STORAGE_KEY: 'glitch_run_v1_data',
+};

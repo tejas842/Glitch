@@ -1,0 +1,77 @@
+name: Build Glitch Run Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build-android:
+    name: Capacitor Android Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clean old GitHub Actions artifacts to save storage quota
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts --jq '.artifacts[].id' \
+            | xargs -r -n1 -I{} gh api -X DELETE repos/${{ github.repository }}/actions/artifacts/{} || true
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle (Cache Disabled for Quota Safety)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare web bundle and Capacitor Android project
+        run: |
+          npm run build:www
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          node scripts/patch-android.mjs
+          npx cap sync android
+
+      - name: Build Android Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename output APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk glitch-run-debug.apk
+
+      - name: Publish APK to Rolling GitHub Release (debug-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-latest
+          name: GLITCH RUN — Latest Android Debug Build
+          body: |
+            Automated Capacitor Android build for **GLITCH RUN** (landscape-locked, AMOLED black, Gamepad-ready).
+            Install `glitch-run-debug.apk` directly on Android.
+          files: glitch-run-debug.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
