@@ -1,0 +1,30 @@
+{
+  "name": "glitch-run",
+  "version": "1.0.0",
+  "description": "GLITCH RUN & GLITCH RUNTIME — Self-updating, offline-first modular 2D survival arcade runtime for Web and Capacitor Android.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:www": "node scripts/prepare-www.mjs",
+    "cap:add:android": "npx cap add android",
+    "cap:patch:android": "node scripts/patch-android.mjs",
+    "cap:sync": "npm run build:www && npx cap sync android",
+    "android:prepare": "npm run build:www && npx cap add android && node scripts/patch-android.mjs && npx cap sync android",
+    "test:runtime": "node tests/runtime.test.mjs",
+    "release:keygen": "node release-server/tools/sign-release.mjs keygen --out ./keys",
+    "release:sign": "node release-server/tools/sign-release.mjs build"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/network": "^6.0.3",
+    "@capacitor/screen-orientation": "^6.0.2",
+    "@capacitor/splash-screen": "^6.0.3",
+    "@capacitor/status-bar": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "javascript-obfuscator": "^4.1.1"
+  }
+}

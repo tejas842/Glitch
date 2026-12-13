@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="GLITCH RUN App Icon">
+  <defs>
+    <pattern id="iconDotGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.6" fill="#FFFFFF" fill-opacity="0.16"/>
+    </pattern>
+    <radialGradient id="iconDotMaskGrad" cx="50%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="iconDotFadeMask">
+      <rect x="0" y="0" width="512" height="512" fill="url(#iconDotMaskGrad)"/>
+    </mask>
+  </defs>
+
+  <rect width="512" height="512" fill="#050505"/>
+  <rect x="36" y="36" width="440" height="440" fill="url(#iconDotGrid)" mask="url(#iconDotFadeMask)"/>
+
+  <g transform="translate(-84, -44) scale(0.67)">
+    <g fill="#FFFFFF">
+      <rect x="275" y="294" width="84" height="2.5" opacity="0.65"/>
+      <rect x="374" y="280" width="10" height="6"/>
+      <rect x="406" y="274" width="54" height="4"/>
+      <rect x="315" y="486" width="108" height="2.5" opacity="0.75"/>
+      <rect x="652" y="394" width="74" height="3.5"/>
+    </g>
+    <g fill="#FFFFFF" transform="translate(8, 0)">
+      <polygon points="602,250 634,254 652,276 646,312 624,332 598,314 590,276"/>
+      <polygon points="564,300 606,314 624,352 652,374 686,322 710,336 706,356 664,412 642,412 612,388 592,390 540,390 524,394 504,358 468,314 416,350 400,364 382,340 406,312 462,270 518,286"/>
+      <polygon points="528,312 560,322 536,348 532,372 518,342" fill="#050505"/>
+    </g>
+    <g fill="#FFFFFF" transform="translate(-8, 0)">
+      <polygon points="534,404 594,404 574,424 612,464 606,492 528,554 502,598 486,594 468,550 494,536 546,486 520,474 470,518 440,564 396,594 374,642 356,646 336,644 334,622 324,590 368,574 420,516 458,476 472,442 460,420"/>
+      <polygon points="462,434 522,472 514,484 454,444" fill="#050505"/>
+    </g>
+    <g fill="#B6FF00">
+      <rect x="336" y="401" width="8" height="6"/>
+      <polygon points="354,401 446,401 438,407 354,407"/>
+      <polygon points="424,401 552,401 540,412 414,412"/>
+      <polygon points="532,394 654,394 644,404 522,404"/>
+    </g>
+  </g>
+</svg>
