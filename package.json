@@ -1,0 +1,23 @@
+{
+  "name": "glitch-run",
+  "version": "1.0.0",
+  "description": "GLITCH RUN — Minimalist 2D survival arcade game built with HTML5 Canvas, Web Audio API, Gamepad API, and Capacitor Android.",
+  "private": true,
+  "scripts": {
+    "build:www": "node scripts/prepare-www.mjs",
+    "cap:add:android": "npx cap add android",
+    "cap:patch:android": "node scripts/patch-android.mjs",
+    "cap:sync": "npm run build:www && npx cap sync android",
+    "android:prepare": "npm run build:www && npx cap add android && node scripts/patch-android.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/screen-orientation": "^6.0.2",
+    "@capacitor/splash-screen": "^6.0.3",
+    "@capacitor/status-bar": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

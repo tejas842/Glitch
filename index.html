@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>GLITCH RUN — Minimalist 2D Survival Arcade Game</title>
+
+  <!-- Primary SEO -->
+  <meta name="description" content="GLITCH RUN is a fast, minimalist 2D survival arcade game set in a fracturing digital dimension. Leap across void gaps, bend time with Glitch Mode, and survive on desktop, Android, and game controllers.">
+  <meta name="keywords" content="Glitch Run, 2D arcade game, HTML5 canvas game, minimalist endless runner, browser survival game, offline Android game, gamepad browser game">
+  <meta name="author" content="GLITCH RUN Studio">
+  <meta name="robots" content="index, follow">
+  <meta name="application-name" content="GLITCH RUN">
+  <meta name="theme-color" content="#050505">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GLITCH RUN">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GLITCH RUN">
+  <meta property="og:title" content="GLITCH RUN — Reality is Breaking. Can You Survive?">
+  <meta property="og:description" content="Minimalist monochrome 2D survival arcade runner with Glitch Mode time-warp, procedural sectors, Web Audio synthesis, and full keyboard, touch, and gamepad support.">
+  <meta property="og:image" content="assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GLITCH RUN — Reality is Breaking">
+  <meta name="twitter:description" content="Survive shifting digital sectors with Glitch Mode phase abilities. Built for 60 FPS on Android, desktop, and console controllers.">
+  <meta name="twitter:image" content="assets/og-image.png">
+
+  <!-- Icons & PWA Manifest -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "GLITCH RUN",
+    "description": "A minimalist monochrome 2D survival arcade game set in an unstable digital dimension featuring Glitch Mode phasing, procedural sectors, and synthesized Web Audio.",
+    "genre": ["Arcade", "Endless Runner", "Survival"],
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Android, Windows, macOS, Linux, Web Browser",
+    "image": "assets/og-image.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <canvas id="game-canvas" aria-label="Glitch Run Game Canvas"></canvas>
+
+    <!-- GAMEPLAY HUD -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-metrics">
+          <div class="metric-block">
+            <span class="metric-label">SCORE</span>
+            <span id="hud-score" class="metric-value">000000</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-block">
+            <span class="metric-label">DIST</span>
+            <span id="hud-distance" class="metric-value">0m</span>
+          </div>
+        </div>
+
+        <div class="hud-center-pills">
+          <div id="hud-sector" class="hud-sector">
+            <span class="sector-dot"></span>
+            <span id="hud-sector-name">VOID</span>
+          </div>
+          <div id="hud-gamepad" class="hud-gamepad hidden" aria-label="Controller Connected">
+            <span class="gamepad-dot"></span>
+            <span>PAD</span>
+          </div>
+        </div>
+
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (ESC / START)">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="4" y="3" width="3.2" height="12" fill="currentColor"/>
+            <rect x="10.8" y="3" width="3.2" height="12" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="hud-toast" class="hud-toast" aria-live="polite"></div>
+
+      <div class="hud-bottom">
+        <button id="btn-jump" class="action-trigger jump-trigger" type="button" aria-label="Jump">
+          <span class="action-trigger-core">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4L5 12H9.5V20H14.5V12H19L12 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/>
+            </svg>
+            <span class="action-trigger-label">JUMP</span>
+          </span>
+        </button>
+
+        <div class="energy-panel">
+          <div class="energy-header">
+            <span class="metric-label">GLITCH ENERGY</span>
+            <span id="hud-energy-pct" class="energy-pct">50%</span>
+          </div>
+          <div class="energy-track">
+            <div id="hud-energy-fill" class="energy-fill"></div>
+            <div class="energy-threshold" title="Minimum charge to activate"></div>
+          </div>
+          <div class="energy-hint">
+            <span class="desktop-hint">SPACE / A JUMP · SHIFT / R1 GLITCH</span>
+            <span class="mobile-hint">JUMP · GLITCH</span>
+          </div>
+        </div>
+
+        <button id="btn-glitch" class="action-trigger glitch-trigger" type="button" aria-label="Activate Glitch Mode">
+          <span class="action-trigger-core">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M13 2L4 14H12L11 22L20 10H12L13 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/>
+            </svg>
+            <span class="action-trigger-label">GLITCH</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="overlay-screen active" role="dialog" aria-label="Main Menu">
+      <div class="menu-container">
+        <div class="brand-header">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 512 512" width="76" height="76">
+              <defs>
+                <pattern id="menuDotGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <circle cx="8" cy="8" r="1.6" fill="#FFFFFF" fill-opacity="0.18"/>
+                </pattern>
+                <radialGradient id="menuDotMaskGrad" cx="50%" cy="50%" r="44%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+                  <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                </radialGradient>
+                <mask id="menuDotMask">
+                  <rect width="512" height="512" fill="url(#menuDotMaskGrad)"/>
+                </mask>
+              </defs>
+              <rect x="24" y="24" width="464" height="464" fill="url(#menuDotGrid)" mask="url(#menuDotMask)"/>
+              <g transform="translate(-84, -44) scale(0.67)">
+                <g fill="#FFFFFF" transform="translate(8, 0)">
+                  <polygon points="602,250 634,254 652,276 646,312 624,332 598,314 590,276"/>
+                  <polygon points="564,300 606,314 624,352 652,374 686,322 710,336 706,356 664,412 642,412 612,388 592,390 540,390 524,394 504,358 468,314 416,350 400,364 382,340 406,312 462,270 518,286"/>
+                  <polygon points="528,312 560,322 536,348 532,372 518,342" fill="#050505"/>
+                </g>
+                <g fill="#FFFFFF" transform="translate(-8, 0)">
+                  <polygon points="534,404 594,404 574,424 612,464 606,492 528,554 502,598 486,594 468,550 494,536 546,486 520,474 470,518 440,564 396,594 374,642 356,646 336,644 334,622 324,590 368,574 420,516 458,476 472,442 460,420"/>
+                  <polygon points="462,434 522,472 514,484 454,444" fill="#050505"/>
+                </g>
+                <g fill="#B6FF00">
+                  <rect x="336" y="401" width="8" height="6"/>
+                  <polygon points="354,401 446,401 438,407 354,407"/>
+                  <polygon points="424,401 552,401 540,412 414,412"/>
+                  <polygon points="532,394 654,394 644,404 522,404"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <h1 class="brand-title" data-text="GLITCH RUN">GLITCH RUN</h1>
+          <p class="brand-subtitle">Reality is breaking. Can you survive?</p>
+        </div>
+
+        <div class="record-strip">
+          <div class="record-cell">
+            <span class="record-label">BEST SCORE</span>
+            <span id="menu-best-score" class="record-value">0</span>
+          </div>
+          <div class="record-sep"></div>
+          <div class="record-cell">
+            <span class="record-label">BEST DIST</span>
+            <span id="menu-best-dist" class="record-value">0m</span>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary" type="button">
+            <span>PLAY</span>
+            <span class="btn-key">SPACE / A</span>
+          </button>
+          <div class="menu-secondary-row">
+            <button id="btn-howto" class="btn btn-secondary" type="button">HOW TO PLAY</button>
+            <button id="btn-settings" class="btn btn-secondary" type="button">SETTINGS</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE SCREEN -->
+    <section id="screen-pause" class="overlay-screen" role="dialog" aria-label="Paused" aria-hidden="true">
+      <div class="modal-card compact-card">
+        <div class="modal-eyebrow">SYSTEM // SUSPENDED</div>
+        <h2 class="modal-title">PAUSED</h2>
+        <div class="modal-actions-stack">
+          <button id="btn-resume" class="btn btn-primary" type="button">
+            <span>RESUME</span>
+            <span class="btn-key">ESC / START</span>
+          </button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">
+            <span>RESTART</span>
+            <span class="btn-key">R / Y</span>
+          </button>
+          <button id="btn-pause-settings" class="btn btn-secondary" type="button">SETTINGS</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="screen-gameover" class="overlay-screen" role="dialog" aria-label="Game Over" aria-hidden="true">
+      <div class="modal-card">
+        <div class="gameover-header">
+          <div id="gameover-badge" class="record-badge hidden">NEW PERSONAL RECORD</div>
+          <div class="modal-eyebrow danger-text">SIGNAL // TERMINATED</div>
+          <h2 class="modal-title">GAME OVER</h2>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box stat-featured">
+            <span class="stat-label">FINAL SCORE</span>
+            <span id="go-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST SCORE</span>
+            <span id="go-best" class="stat-value accent-text">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">DISTANCE</span>
+            <span id="go-distance" class="stat-value">0m</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">SURVIVED</span>
+            <span id="go-time" class="stat-value">00:00</span>
+          </div>
+        </div>
+
+        <div class="modal-actions-stack">
+          <button id="btn-restart" class="btn btn-primary" type="button">
+            <span>RESTART</span>
+            <span class="btn-key">R / A</span>
+          </button>
+          <button id="btn-go-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY MODAL -->
+    <section id="screen-howto" class="overlay-screen" role="dialog" aria-label="How To Play" aria-hidden="true">
+      <div class="modal-card wide-card">
+        <div class="modal-top-bar">
+          <div>
+            <div class="modal-eyebrow">MANUAL // 01</div>
+            <h2 class="modal-title">HOW TO PLAY</h2>
+          </div>
+          <button id="btn-howto-close" class="icon-btn" type="button" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="howto-grid">
+          <div class="howto-item">
+            <div class="howto-badge">JUMP</div>
+            <p>Press <strong>SPACE / UP</strong>, tap the <strong>JUMP</strong> button, or press <strong>A / Cross / D-Pad Up</strong> on a controller. Hold slightly longer for higher arcs.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge accent-badge">GLITCH MODE</div>
+            <p>Press <strong>SHIFT</strong>, tap <strong>GLITCH</strong>, or press <strong>X / Square / R1 / R2</strong> with &ge;35% energy to slow time and phase through solid barriers.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge">CONSOLE / GAMEPAD</div>
+            <p>Connect any USB or Bluetooth controller. <strong>START</strong> pauses, <strong>Y / Triangle</strong> restarts instantly, with subtle haptic rumble.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge">SECTORS</div>
+            <p>Survive shifting dimensions — <strong>VOID</strong>, <strong>CORRUPTION</strong>, <strong>OVERLOAD</strong>, and <strong>SILENCE</strong> — as speed escalates.</p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-howto-ok" class="btn btn-primary" type="button">GOT IT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS MODAL -->
+    <section id="screen-settings" class="overlay-screen" role="dialog" aria-label="Settings" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-top-bar">
+          <div>
+            <div class="modal-eyebrow">CONFIG // AUDIO &amp; VISUAL</div>
+            <h2 class="modal-title">SETTINGS</h2>
+          </div>
+          <button id="btn-settings-close" class="icon-btn" type="button" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M4 4L14 14M14 4L4 14" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">SOUND EFFECTS</span>
+              <span class="setting-desc">Synthesized Web Audio feedback</span>
+            </div>
+            <button id="toggle-sound" class="switch-btn" type="button" role="switch" aria-checked="true">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">AMBIENT DRONE</span>
+              <span class="setting-desc">Minimal generative background pulse</span>
+            </div>
+            <button id="toggle-ambience" class="switch-btn" type="button" role="switch" aria-checked="true">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="setting-row setting-column">
+            <div class="setting-header-line">
+              <span class="setting-name">MASTER VOLUME</span>
+              <span id="volume-label" class="setting-value">75%</span>
+            </div>
+            <input id="slider-volume" class="range-input" type="range" min="0" max="100" step="5" value="75" aria-label="Master Volume">
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">REDUCED DISTORTION</span>
+              <span class="setting-desc">Minimizes screen shake &amp; glitch tears</span>
+            </div>
+            <button id="toggle-motion" class="switch-btn" type="button" role="switch" aria-checked="false">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="setting-row reset-row">
+            <div class="setting-info">
+              <span class="setting-name">LOCAL RECORDS</span>
+              <span id="reset-status" class="setting-desc">Clear saved high scores</span>
+            </div>
+            <button id="btn-reset-data" class="btn btn-danger-outline" type="button">RESET</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-settings-done" class="btn btn-primary" type="button">DONE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANDSCAPE ORIENTATION LOCK OVERLAY -->
+    <section id="screen-rotate" class="rotate-overlay hidden" role="dialog" aria-label="Landscape Required" aria-hidden="true">
+      <div class="rotate-card">
+        <div class="rotate-icon" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+            <rect x="14" y="6" width="20" height="36" rx="3" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="24" cy="36" r="1.5" fill="#B6FF00"/>
+            <path d="M39 20C39 14.5 34.5 10 29 10" stroke="#B6FF00" stroke-width="2" stroke-linecap="round"/>
+            <path d="M36 17L39 20.5L42.5 17.5" stroke="#B6FF00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="modal-eyebrow">DISPLAY // ORIENTATION_LOCK</div>
+        <h2 class="rotate-title">LANDSCAPE MODE</h2>
+        <p class="rotate-desc">GLITCH RUN plays exclusively in horizontal landscape orientation.</p>
+        <button id="btn-lock-landscape" class="btn btn-primary" type="button">ENTER LANDSCAPE</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
